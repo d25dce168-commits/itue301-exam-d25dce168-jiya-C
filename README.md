@@ -115,4 +115,8 @@ _Interpretation: To be completed after Postman measurement._
 
 ## Scaling Analysis (Task 5)
 
-Node-cache reduces repeated doctor/slot database reads and returns `X-Cache: HIT` or `X-Cache: MISS` in a 60-second TTL window. Appointment creation emits an asynchronous EventEmitter event so reminder work can be decoupled from the HTTP response. In a multi-process deployment, use Redis for shared cache invalidation and a durable queue (for example, BullMQ) for reminders, with workers consuming the reminder jobs.
+A separate `node-cache` in each of three instances will keep different 60-second cache contents, so one instance may serve stale doctor availability after another instance changes it. Replace process-local caches with shared Redis caching and invalidate `doctors:all` consistently from every instance.
+
+An in-process `EventEmitter` only notifies listeners in that process, so reminders may be missed when instances differ. Replace it with a durable message queue such as RabbitMQ or BullMQ and shared reminder workers.
+
+A local slot-clash check can race across instances because both requests can pass the `findOne` check before either insert completes. Keep services stateless by enforcing the compound unique database constraint for `(doctorId, date, timeSlot)` or use a distributed lock/transaction for final slot reservation.
