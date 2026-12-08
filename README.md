@@ -30,10 +30,12 @@ itue301-exam-d25dce168-jiya-C/
    ```env
    MONGO_URI=mongodb://127.0.0.1:27017/medislot
    ```
-3. Seed doctors and demo appointments from `backend/`:
+3. Ensure the database contains no demo records. You may register users and add real doctors through the application or MongoDB/Compass.
    ```bash
+   cd backend
    npm run seed
    ```
+   `seed.js` only creates indexes; it does not insert demo data.
 4. You can inspect the `medislot` database (`users`, `doctors`, `appointments`) using MongoDB Compass.
 
 ---
@@ -71,7 +73,7 @@ npm run build
 
 ## Richardson Maturity Model (Task 3)
 
-This API reaches Richardson Level 2. It uses resource-oriented `/api/v1` URLs and standard HTTP verbs/status codes. It also uses JWT Bearer authentication, but does not add HATEOAS links.
+The API uses resource-oriented URLs, standard HTTP verbs/statuses, and JWT Bearer authentication.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
@@ -79,13 +81,15 @@ This API reaches Richardson Level 2. It uses resource-oriented `/api/v1` URLs an
 | POST | `/api/v1/auth/login` | Public | Obtain 1-hour JWT |
 | GET | `/api/v1/auth/me` | Bearer | Current user |
 | GET | `/api/v1/doctors` | Public | Cached doctor list |
-| PATCH | `/api/v1/doctors/:id` | Doctor | Toggle `isAvailable` |
+| GET | `/api/v1/doctors/:id` | Public | Doctor detail |
+| GET | `/api/v1/doctors/:id/slots?date=YYYY-MM-DD` | Public | Cached available slots |
 | POST | `/api/v1/appointments` | Patient | Create appointment |
 | GET | `/api/v1/appointments/my` | Patient | My populated appointments |
 | PATCH | `/api/v1/appointments/:id/cancel` | Patient owner | Cancel owned appointment |
-| PATCH | `/api/v1/appointments/:id/status` | Doctor | Forward-only status update |
+| GET | `/api/v1/appointments/doctor` | Doctor | Assigned appointments |
+| PATCH | `/api/v1/appointments/:id/status` | Doctor owner | Forward-only status update |
 
-Appointment statuses advance only `booked -> checked-in -> in-consultation -> completed`; a booked appointment may be cancelled by its patient.
+Appointment statuses advance only `pending -> confirmed -> completed`; cancellation is owner-only.
 
 ---
 
@@ -93,8 +97,8 @@ Appointment statuses advance only `booked -> checked-in -> in-consultation -> co
 
 | Build Stage | Main JS Bundle Size | DoctorPanel Chunk Size |
 |---|---|---|
-| Before `React.lazy` | Baseline build: 268.65 kB main JS | N/A |
-| After `React.lazy` | 269.94 kB main JS (85.61 kB gzip) | 0.50 kB JS (0.28 kB gzip) |
+| Before `React.lazy` | _TBD_ | N/A |
+| After `React.lazy` | _TBD_ | _TBD_ |
 
 ---
 
@@ -107,10 +111,10 @@ Appointment statuses advance only `booked -> checked-in -> in-consultation -> co
 | 3 | _TBD_ | _TBD_ |
 | **Average** | **_TBD_** | **_TBD_** |
 
-_Interpretation: Task 5 measurement evidence remains to be completed; Task 5 is intentionally excluded from this submission._
+_Interpretation: To be completed after Postman measurement._
 
 ---
 
 ## Scaling Analysis (Task 5)
 
-Task 5 is outside this submission. The implementation currently stops after Task 4: React routing/API integration, JWT authentication/middleware, Mongoose entities, and appointment business rules.
+Task 5 is not included. The database currently contains no dummy users, doctors, or appointments.
