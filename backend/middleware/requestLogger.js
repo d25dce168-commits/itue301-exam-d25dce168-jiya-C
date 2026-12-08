@@ -1,7 +1,8 @@
 module.exports = (req, res, next) => {
-  const start = Date.now();
+  const start = process.hrtime.bigint();
   res.on('finish', () => {
-    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
+    const elapsedMs = Number(process.hrtime.bigint() - start) / 1e6;
+    console.log(`[${req.method}] [${req.originalUrl}] [${res.statusCode}] [${elapsedMs.toFixed(2)} ms]`);
   });
   next();
 };

@@ -6,13 +6,18 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('medislot_token'));
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('medislot_user') || 'null'));
+  const role = user?.role || null;
 
   const request = async (path, options = {}) => {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch(`${API}${path}`, { ...options, headers });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || 'Request failed');
+    if (!response.ok) {
+      const error = new Error(data.message || 'Request failed');
+      error.status = response.status;
+      throw error;
+    }
     return data;
   };
 
@@ -31,14 +36,14 @@ export function AuthProvider({ children }) {
     setToken(data.token); setUser(data.user); return data.user;
   };
 
-  const register = async (name, email, password) => {
-    const data = await request('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) });
+  const register = async (name, email, password, phone) => {
+    const data = await request('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password, phone }) });
     setToken(data.token); setUser(data.user); return data.user;
   };
 
   const logout = () => { setToken(null); setUser(null); };
 
-  return <AuthContext.Provider value={{ API, token, user, request, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ API, user, token, role, login, logout, register, request }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

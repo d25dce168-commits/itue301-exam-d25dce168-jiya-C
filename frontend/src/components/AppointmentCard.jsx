@@ -1,26 +1,31 @@
-export default function AppointmentCard({ appointment, onCancel, onAdvance, doctorView = false }) {
-  const person = doctorView ? appointment.patient : appointment.doctor;
+const statusColors = {
+  booked: { background: '#EAF1FF', color: '#175CD3' },
+  'checked-in': { background: '#D7F4F2', color: '#087F73' },
+  'in-consultation': { background: '#FFF1D6', color: '#B54708' },
+  completed: { background: '#ECFDF3', color: '#027A48' },
+  cancelled: { background: '#F2F4F7', color: '#667085' }
+};
+
+export default function AppointmentCard({ appointmentNo, doctorName, date, timeSlot, visitType, status, fee, onCancel }) {
+  const formattedDate = new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+
   return (
     <article className="appointment-card">
       <div>
-        <p className="eyebrow">{new Date(appointment.date).toLocaleDateString()}</p>
-        <h3>{person?.name || 'Unknown'}</h3>
-        <p>{person?.specialization || person?.email || ''}</p>
+        <p className="eyebrow">{appointmentNo}</p>
+        <h3>{doctorName}</h3>
+        <p>{formattedDate} · {timeSlot}</p>
       </div>
       <div className="appointment-meta">
-        <strong>{appointment.slot}</strong>
-        <span className={`status ${appointment.status}`}>{appointment.status}</span>
+        <strong>₹{fee}</strong>
+        {visitType === 'video' && <span className="video-tag">VIDEO</span>}
+        <span className="status" style={statusColors[status]}>{status}</span>
       </div>
-      <div className="card-actions">
-        {!doctorView && ['pending', 'confirmed'].includes(appointment.status) && (
-          <button className="button danger" onClick={() => onCancel(appointment._id)}>Cancel</button>
-        )}
-        {doctorView && ['pending', 'confirmed'].includes(appointment.status) && (
-          <button className="button" onClick={() => onAdvance(appointment._id, appointment.status === 'pending' ? 'confirmed' : 'completed')}>
-            {appointment.status === 'pending' ? 'Confirm' : 'Complete'}
-          </button>
-        )}
-      </div>
+      {status === 'booked' && (
+        <div className="card-actions">
+          <button className="button danger" onClick={() => onCancel(appointmentNo)}>Cancel</button>
+        </div>
+      )}
     </article>
   );
 }

@@ -9,12 +9,12 @@ export default function NavBar() {
       <div className="nav-actions">
         {user ? (
           <>
-            {user.role === 'patient' && <><Link to="/book">Book</Link><Link to="/appointments">Appointments</Link></>}
+            {user.role === 'patient' && <><Link to="/book">Book</Link><Link to="/my-appointments">Appointments</Link></>}
             {user.role === 'doctor' && <Link to="/doctor">Doctor panel</Link>}
             <span className="user-name">{user.name}</span>
             <button className="button ghost" onClick={logout}>Log out</button>
           </>
-        ) : <Link className="button" to="/login">Log in</Link>}
+        ) : <Link className="button" to="/">Log in</Link>}
       </div>
     </nav>
   );

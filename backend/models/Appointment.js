@@ -1,19 +1,17 @@
 const mongoose = require('mongoose');
 
 const appointmentSchema = new mongoose.Schema({
-  patient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
+  appointmentNo: { type: String, required: true, unique: true },
+  patientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  doctorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
   date: { type: Date, required: true },
-  slot: { type: String, required: true, enum: ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00'] },
-  reason: { type: String, trim: true, maxlength: 500 },
-  status: { type: String, enum: ['pending', 'confirmed', 'completed', 'cancelled'], default: 'pending' }
+  timeSlot: { type: String, required: true, enum: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'] },
+  visitType: { type: String, enum: ['in-person', 'video'], default: 'in-person' },
+  fee: { type: Number, required: true, min: 0 },
+  status: { type: String, enum: ['booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'], default: 'booked' }
 }, { timestamps: true });
 
-appointmentSchema.index({ patient: 1, date: 1 });
-appointmentSchema.index({ doctor: 1, date: 1, status: 1 });
-appointmentSchema.index(
-  { doctor: 1, date: 1, slot: 1 },
-  { unique: true, partialFilterExpression: { status: { $ne: 'cancelled' } } }
-);
+appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+appointmentSchema.index({ patientId: 1, date: -1 });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);
