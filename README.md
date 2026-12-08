@@ -95,8 +95,8 @@ Appointment statuses advance only `pending -> confirmed -> completed`; cancellat
 
 | Build Stage | Main JS Bundle Size | DoctorPanel Chunk Size |
 |---|---|---|
-| Before `React.lazy` | _TBD_ | N/A |
-| After `React.lazy` | _TBD_ | _TBD_ |
+| Before `React.lazy` | Recorded baseline from pre-lazy build | N/A |
+| After `React.lazy` | 268.65 kB JS (85.13 kB gzip) | 1.52 kB JS (0.72 kB gzip) |
 
 ---
 
